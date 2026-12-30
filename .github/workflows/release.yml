@@ -1,0 +1,76 @@
+# Builds the mod from this source and publishes it as a release, with checksums and a signed proof of origin.
+# Runs only for version tags such as v0.1.3.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions: {}
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write      # create the release
+      id-token: write      # sign the proof
+      attestations: write  # store the proof
+    env:
+      MOD: ${{ github.event.repository.name }}
+      ZIG_VERSION: 0.16.0
+      ZIG_SHA256: 70e49664a74374b48b51e6f3fdfbf437f6395d42509050588bd49abe52ba3d00
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tag and version in the source must be the same
+        run: |
+          V=$(sed -n 's/^#define VERSION "\(.*\)"/\1/p' src/mod.cpp)
+          test "v$V" = "$GITHUB_REF_NAME"
+          echo "V=$V" >> "$GITHUB_ENV"
+      - name: Install the exact Zig compiler
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/zig.tar.xz" "https://ziglang.org/download/$ZIG_VERSION/zig-x86_64-linux-$ZIG_VERSION.tar.xz"
+          echo "$ZIG_SHA256  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c
+          tar -xJf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "ZIG=$RUNNER_TEMP/zig-x86_64-linux-$ZIG_VERSION/zig" >> "$GITHUB_ENV"
+      - name: Build
+        run: ./build.sh && tools/release.sh
+      - name: Checksums
+        run: |
+          mkdir out
+          cp "release/$MOD-$V.zip" "release/$MOD-$V/$MOD.dll" "release/$MOD-$V/loader/xinput9_1_0.dll" out/
+          cd out && sha256sum -- * | tee SHA256SUMS.txt
+      - name: Signed proof of origin
+        id: proof
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            out/*.dll
+            out/*.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF: ${{ steps.proof.outputs.attestation-url }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          cat > notes.md <<END
+          Built by GitHub from commit $GITHUB_SHA. Nobody uploaded these files by hand.
+
+          - **[Build log]($RUN)**: every step from the source to the checksums
+          - **[Signed proof of origin]($PROOF)**
+
+          ### Is the Workshop file the same?
+
+          Compare the checksum of \`$MOD.dll\` in the \`plugins\` folder of the Workshop item with this list:
+
+          \`\`\`
+          $(cat out/SHA256SUMS.txt)
+          \`\`\`
+
+          Windows (PowerShell): \`Get-FileHash $MOD.dll\`
+          Linux: \`sha256sum $MOD.dll\`
+
+          With the GitHub command line tool you can also check the signature: \`gh attestation verify $MOD.dll --repo $GITHUB_REPOSITORY\`
+
+          The checksum shows that the file comes from this source. It does not replace reading the source.
+          END
+          gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "$MOD $V" --notes-file notes.md

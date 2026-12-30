@@ -7,4 +7,4 @@ V=$(sed -n 's/^#define VERSION "\(.*\)"/\1/p' src/mod.cpp); D=release/SovietSign
 cp build/SovietSignals.dll assets/SovietSignals.ini README.md LICENSE "$D/"; cp build/xinput9_1_0.dll "$D/loader/"; printf 'SovietSignals.dll\r\n' > "$D/loader/mods.txt"
 for i in oneway path double; do cp assets/$i.png "$D/media_soviet/editor/soviet_signals_$i.png"; done
 (cd release && python3 -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip','.',sys.argv[1])" "SovietSignals-$V"); python3 -m zipfile -l "$D.zip"
-tools/item.sh
+[ ! -f workshop/OWNER ] || tools/item.sh  # only on the machine that uploads to the Workshop

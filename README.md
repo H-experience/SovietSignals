@@ -67,8 +67,12 @@ ShowReserved=0
 - Metro keeps the game's own signal rules.
 - More trains than a single line has room for will still block each other.
 
+## Is the Workshop file built from this source?
+
+You can check it. GitHub builds every [release](https://github.com/H-experience/SovietSignals/releases) from this source, and the release links to the build log, the checksums and a signed proof of origin. Compare the checksum of `SovietSignals.dll` from the `plugins` folder of the Workshop item with the one in the release of the same version. Or build it yourself: `./build.sh` with Zig 0.16.0 gives exactly the same file.
+
 ## Build and test
 
-`./build.sh` needs [Zig](https://ziglang.org). `tests/run.sh` runs the signal engine on made-up networks without the game and looks for collisions and stuck trains. `tools/lab.py` runs the real game invisibly, with a read-only copy of the game folder.
+`./build.sh` needs [Zig](https://ziglang.org) 0.16.0. `tests/run.sh` runs the signal engine on made-up networks without the game and looks for collisions and stuck trains. `tools/lab.py` runs the real game invisibly, with a read-only copy of the game folder.
 
 Not affiliated with 3Division or Hooded Horse. No game code or game files are included.
