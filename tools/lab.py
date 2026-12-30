@@ -6,8 +6,9 @@ real game folder mounted read-only under an overlay, so no test can touch the us
   the mod only in a Workshop folder
   lab.py start [--no-mod] [--with-mp]   lab.py shot NAME | key KEYSYM.. | click X Y | move X Y | log | stop
 """
-import os, shutil, signal, subprocess, sys, time
+import os, shlex, shutil, signal, subprocess, sys, time
 from pathlib import Path
+from box import box, steam_port
 ROOT = Path(__file__).resolve().parent.parent
 STEAM = Path.home() / ".steam/debian-installation"
 GAME = STEAM / "steamapps/common/SovietRepublic"
@@ -74,7 +75,7 @@ def start(mod=True, mp=False):
     e.update(PULSE_SERVER="/nonexistent", STEAM_COMPAT_DATA_PATH=str(LAB / "prefix"), STEAM_COMPAT_CLIENT_INSTALL_PATH=str(STEAM), SteamAppId="784150", SteamGameId="784150",
              WINEDLLOVERRIDES="xinput9_1_0=n,b;winemenubuilder.exe=d", DXVK_LOG_PATH=str(RUN))
     for k, v in (a.split("=", 1) for a in sys.argv if a.startswith("SS_")): e[k] = v
-    cmd = f'mount -t overlay overlay -o "lowerdir={GAME},upperdir={UP},workdir={LAB}/work" "{LAB}/game" && mount --bind "{LAB}/saves" "{LAB}/game/media_soviet/save" && cd "{LAB}/game" && exec nice -n 10 "{PROTON}" run "{LAB}/game/{run}"{" --nogui" if run[0] == "t" else ""}'
+    cmd = f'mount -t overlay overlay -o "lowerdir={GAME},upperdir={UP},workdir={LAB}/work" "{LAB}/game" && mount --bind "{LAB}/saves" "{LAB}/game/media_soviet/save" && exec nice -n 10 {box(LAB, STEAM, DISP, LAB / "saves", e)} --chdir "{LAB}/game" sh -c {shlex.quote(steam_port(LAB, e))} sh "{PROTON}" run "{LAB}/game/{run}"{" --nogui" if run[0] == "t" else ""}'
     subprocess.Popen(["unshare", "-rm", "sh", "-c", cmd], env=e, stdout=open(RUN / "proton.log", "w"), stderr=subprocess.STDOUT, start_new_session=True)
 def shot(n):
     p = RUN / f"{n}.jpg"; subprocess.run(["import", "-window", "root", "-quality", "85", p], env={**os.environ, "DISPLAY": DISP}); print(p)
