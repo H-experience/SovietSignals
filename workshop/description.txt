@@ -68,3 +68,7 @@ LINUX AND STEAM DECK
 The install steps are the same, but you also need a launch option. You find it in my Linux guide: https://steamcommunity.com/sharedfiles/filedetails/?id=3865301722
 
 Not affiliated with 3Division or Hooded Horse.
+
+SOURCE CODE
+
+Open source (MIT licence): https://github.com/H-experience/SovietSignals
