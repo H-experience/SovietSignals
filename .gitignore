@@ -1,0 +1,8 @@
+build/
+.claude/
+lab/
+PLAN.md
+__pycache__/
+release/
+workshop/item/
+workshop/OWNER

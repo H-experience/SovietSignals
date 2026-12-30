@@ -1,0 +1,70 @@
+Path signals for Workers & Resources: Soviet Republic, the way OpenTTD does it. They replace block and chain signals. Two signals are enough for any junction.
+
+Test version. Keep a copy of your save.
+
+DLL MOD · 0.1.3 · Use one install method below.
+
+WHY PATH SIGNALS
+
+A block signal asks: is the junction empty? If any train is in it, everyone else waits, even if their paths never meet.
+A path signal asks: is my path free? A train reserves only the track it will really use, so several trains can be in the junction at once, as long as their paths do not touch. If they do, the second train waits at the signal until its path is free. See the picture with the blue and the orange train above.
+
+Thanks to Master Hellish, whose OpenTTD tutorial explains this really well and gave me the idea for the picture:
+https://youtu.be/MH_Zc0XGcz0?t=85
+
+WHAT IT DOES
+
+- One-way path signal: trains pass in one direction only. For double track and in front of junctions.
+- Path signal: controls trains from the front, trains from behind pass freely. For platforms and passing loops.
+- A train reserves its whole path to the next place where it can stand without blocking others. Only then does the lamp turn green.
+- Several trains can be in one junction at once if their paths do not touch.
+- F8 shows the reserved track.
+- Existing saves work without rebuilding. The mod adds nothing to the save, so you can remove it at any time.
+
+COMPATIBILITY
+
+- Steam build 26953348
+- TesmioLoader and Soviet Mod Loader
+- All my other mods
+- Move Node 0.5.0
+
+INSTALL
+
+Using either launcher? Skip the loader folder, including xinput9_1_0.dll. If you installed this mod by hand before, remove the SovietSignals.dll line from mods.txt. Keep any loader needed by other mods. Move any old copy of this plugin out of the launcher’s local plugins folder.
+
+WITH SOVIET MOD LOADER
+Subscribe to this item. Open SovietModLoader.exe, enable SovietSignals under Plugins and launch the game. Nothing to copy.
+https://steamcommunity.com/sharedfiles/filedetails/?id=3839893111
+
+WITH TESMIOLOADER
+Subscribe to this item. Open tesmiolauncher.exe and check SovietSignals.dll under Plugins. Click Launch. Nothing to copy.
+If you do not have TesmioLoader yet: subscribe to it here: https://steamcommunity.com/sharedfiles/filedetails/?id=3773169177
+Then copy everything inside its tesmioloader folder into the game folder, so that tesmiolauncher.exe is next to SOVIET64.exe.
+
+MANUAL INSTALL WITHOUT EITHER LAUNCHER
+
+1. Close the game.
+2. Open the folder of this item: steamapps/workshop/content/784150/3864811066
+3. Open the game folder: in Steam right click the game, Manage, Browse local files.
+4. From the plugins folder of this item, copy SovietSignals.dll and the folder media_soviet into the game folder.
+5. If the game folder already has a mods.txt (RepublicMP or Enhanced Maps): add a last line SovietSignals.dll to it.
+   If not: also copy both files from the folder loader.
+
+For manual installs, copy the updated plugin files again after each update. Keep your own settings and mods.txt.
+
+To remove a manual install, delete the line in mods.txt.
+
+KNOWN LIMITS
+
+- Multiplayer with RepublicMP is not tested. All players would need the same version.
+- Copy and paste of an area turns path signals into old two-way signals. Click them once with the PATH button.
+- Metro keeps the game's own signal rules.
+- More trains than a single line has room for will still block each other.
+
+If trains get stuck, please post a picture with F8 switched on and the file SovietSignals.log from the game folder.
+
+LINUX AND STEAM DECK
+
+The install steps are the same, but you also need a launch option. You find it in my Linux guide: https://steamcommunity.com/sharedfiles/filedetails/?id=3865301722
+
+Not affiliated with 3Division or Hooded Horse.
